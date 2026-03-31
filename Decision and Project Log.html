@@ -1,0 +1,504 @@
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/outfit/400.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/outfit/500.css');
+@import url('https://cdn.jsdelivr.net/npm/@fontsource/outfit/600.css');
+.R{--bg:#0d1017;--s1:#151b26;--s2:#1b2233;--s3:#222d42;--bd:rgba(255,255,255,0.06);--bda:rgba(255,255,255,0.13);--t1:#e0e8f6;--t2:#6b7d9e;--t3:#364460;--amber:#f5a623;--amb-s:rgba(245,166,35,0.1);--amb-b:rgba(245,166,35,0.22);--green:#34d399;--grn-s:rgba(52,211,153,0.08);--grn-b:rgba(52,211,153,0.22);--blue:#60a5fa;--blu-s:rgba(96,165,250,0.08);--blu-b:rgba(96,165,250,0.22);--red:#f87171;--red-s:rgba(248,113,113,0.08);--red-b:rgba(248,113,113,0.22);--ora:#fb923c;--ora-s:rgba(251,146,60,0.08);--ora-b:rgba(251,146,60,0.22);--fn:'Outfit',-apple-system,system-ui,sans-serif;--rsm:8px;--rmd:12px;--rlg:16px}
+.R *{box-sizing:border-box;margin:0;padding:0;font-family:var(--fn)}
+.R{background:var(--bg);color:var(--t1);border-radius:20px;padding:20px;min-height:580px}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.nav{display:flex;gap:2px;background:rgba(255,255,255,0.04);border:1px solid var(--bd);border-radius:12px;padding:4px;flex:1;min-width:0}
+.nb{flex:1;padding:7px 4px;font-size:12px;font-weight:500;background:none;border:none;cursor:pointer;color:var(--t2);border-radius:9px;transition:all .18s;white-space:nowrap;letter-spacing:.01em;min-width:0}
+.nb.on{background:var(--s2);color:var(--t1);box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.nb:hover:not(.on){color:var(--t1);background:rgba(255,255,255,0.04)}
+.expwrap{position:relative;flex-shrink:0}
+.expbtn{display:flex;align-items:center;gap:6px;padding:8px 14px;font-size:12.5px;font-weight:500;background:var(--amb-s);border:1px solid var(--amb-b);color:var(--amber);border-radius:10px;cursor:pointer;transition:all .15s;white-space:nowrap}
+.expbtn:hover{background:var(--amb-b)}
+.exparrow{font-size:10px;transition:transform .2s}
+.exparrow.open{transform:rotate(180deg)}
+.expmenu{position:absolute;right:0;top:calc(100% + 6px);background:var(--s1);border:1px solid var(--bda);border-radius:var(--rmd);padding:5px;min-width:190px;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none}
+.expmenu.vis{display:block;animation:fi .15s ease}
+.emitem{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;font-size:13px;color:var(--t2);background:none;border:none;cursor:pointer;border-radius:8px;transition:all .12s;text-align:left}
+.emitem:hover{background:var(--s2);color:var(--t1)}
+.emicon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex-shrink:0}
+.ei-md{background:rgba(96,165,250,.12);color:var(--blue)}
+.ei-csv{background:rgba(52,211,153,.12);color:var(--green)}
+.ei-pdf{background:rgba(248,113,113,.12);color:var(--red)}
+.sec{display:none}.sec.on{display:block;animation:fi .22s ease}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.ptitle{font-size:18px;font-weight:600;color:var(--t1);letter-spacing:-.02em;margin-bottom:5px}
+.psub{font-size:13px;color:var(--t2);line-height:1.7;margin-bottom:18px}
+.ctitle{font-size:13.5px;font-weight:600;color:var(--t1);letter-spacing:-.01em;margin-bottom:4px}
+.csub{font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:14px}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rlg);padding:18px 20px;margin-bottom:12px}
+.lbl{display:block;font-size:10.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:6px}
+textarea,input[type=text],input[type=number],select{width:100%;font-size:13.5px;color:var(--t1);background:var(--s2);border:1px solid var(--bd);border-radius:var(--rsm);padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s;line-height:1.55}
+textarea{min-height:74px;resize:vertical}
+input[type=text],input[type=number],select{height:38px}
+textarea:focus,input:focus,select:focus{border-color:var(--bda);box-shadow:0 0 0 3px rgba(255,255,255,.04)}
+textarea::placeholder,input::placeholder{color:var(--t3)}
+select{-webkit-appearance:none;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23364460' d='M6 8L2 4h8z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.fg{margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.div{border:none;border-top:1px solid var(--bd);margin:16px 0}
+.info{background:var(--blu-s);border:1px solid var(--blu-b);border-radius:var(--rsm);padding:11px 14px;font-size:12.5px;color:var(--blue);margin-bottom:16px;line-height:1.7}
+.steps{display:flex;gap:5px;align-items:center;margin-bottom:18px}
+.dot{height:5px;border-radius:3px;background:var(--s3);transition:all .25s ease}
+.dot.done{background:var(--amber);width:18px}
+.dot.cur{background:var(--amber);opacity:.5;width:10px}
+.dot.idle{width:6px}
+.qcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rlg);padding:24px;margin-bottom:14px;transition:border-color .2s}
+.qcard:hover{border-color:var(--bda)}
+.qtxt{font-size:16px;font-weight:500;color:var(--t1);line-height:1.7;margin-bottom:8px;letter-spacing:-.01em}
+.qhint{font-size:12px;color:var(--t3);background:var(--s2);border-radius:6px;padding:8px 11px;margin-top:8px;line-height:1.65}
+.choices{display:flex;gap:8px;margin-top:16px}
+.cy{padding:9px 26px;font-size:13px;font-weight:500;border-radius:var(--rsm);cursor:pointer;transition:all .15s;background:var(--amb-s);border:1px solid var(--amb-b);color:var(--amber)}
+.cy:hover{background:rgba(245,166,35,.2);border-color:rgba(245,166,35,.4)}
+.cn{padding:9px 26px;font-size:13px;font-weight:500;border-radius:var(--rsm);cursor:pointer;transition:all .15s;background:var(--s2);border:1px solid var(--bd);color:var(--t2)}
+.cn:hover{background:var(--s3);color:var(--t1);border-color:var(--bda)}
+.ptrace{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:14px}
+.ps{font-size:11px;color:var(--t2);background:var(--s2);border-radius:5px;padding:3px 8px;font-weight:500}
+.par{color:var(--t3);font-size:11px}
+.verdict{border-radius:var(--rlg);padding:22px 24px;margin-bottom:14px;border:1px solid}
+.verdict.fast,.verdict.faster{background:var(--grn-s);border-color:var(--grn-b)}
+.verdict.slow{background:var(--ora-s);border-color:var(--ora-b)}
+.verdict.decide{background:var(--blu-s);border-color:var(--blu-b)}
+.vpill{display:inline-flex;align-items:center;padding:4px 11px;border-radius:20px;font-size:10.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;margin-bottom:11px}
+.verdict.fast .vpill,.verdict.faster .vpill{background:var(--grn-b);color:var(--green)}
+.verdict.slow .vpill{background:var(--ora-b);color:var(--ora)}
+.verdict.decide .vpill{background:var(--blu-b);color:var(--blue)}
+.vlabel{font-size:22px;font-weight:600;letter-spacing:-.025em;margin-bottom:6px}
+.verdict.fast .vlabel,.verdict.faster .vlabel{color:var(--green)}
+.verdict.slow .vlabel{color:var(--ora)}
+.verdict.decide .vlabel{color:var(--blue)}
+.vsub{font-size:13px;line-height:1.65}
+.verdict.fast .vsub,.verdict.faster .vsub{color:rgba(52,211,153,.7)}
+.verdict.slow .vsub{color:rgba(251,146,60,.7)}
+.verdict.decide .vsub{color:rgba(96,165,250,.7)}
+.bghost{font-size:12.5px;padding:7px 14px;border:1px solid var(--bd);border-radius:var(--rsm);background:none;cursor:pointer;color:var(--t2);transition:all .15s}
+.bghost:hover{background:var(--s2);color:var(--t1);border-color:var(--bda)}
+.badd{font-size:12.5px;padding:8px 14px;border:1px dashed var(--bd);border-radius:var(--rsm);background:none;cursor:pointer;color:var(--t2);transition:all .15s;display:inline-flex;align-items:center;gap:6px;margin-top:10px}
+.badd:hover{background:var(--s2);color:var(--t1);border-color:var(--bda);border-style:solid}
+.bcard{background:var(--s1);border:1px solid var(--bd);border-radius:var(--rmd);padding:15px 18px;margin-bottom:8px;display:flex;gap:14px;align-items:flex-start;transition:border-color .15s}
+.bcard:hover{border-color:var(--bda)}
+.bstripe{width:3px;border-radius:2px;flex-shrink:0;align-self:stretch;min-height:44px}
+.bd-s{background:var(--red)}.bw-s{background:var(--ora)}
+.bname{font-size:13.5px;font-weight:600;color:var(--t1);margin-bottom:5px;letter-spacing:-.01em}
+.bdesc{font-size:12.5px;color:var(--t2);line-height:1.7}
+.bcheck{margin-top:10px;padding-top:10px;border-top:1px solid var(--bd)}
+.bcheck label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-size:12.5px;color:var(--t2);line-height:1.55}
+.bcheck input[type=checkbox]{flex-shrink:0;margin-top:2px;accent-color:var(--amber);width:auto;cursor:pointer}
+.krow{display:flex;gap:7px;align-items:center;margin-bottom:7px}
+.krow input{flex:1}
+.delbtn{width:30px;height:30px;border-radius:50%;border:1px solid var(--bd);background:none;cursor:pointer;color:var(--t3);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;transition:all .15s}
+.delbtn:hover{background:var(--red-s);color:var(--red);border-color:var(--red-b)}
+.tblw{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{padding:10px 12px;text-align:left;font-size:10.5px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.09em;border-bottom:1px solid var(--bd);white-space:nowrap}
+.tbl td{padding:8px 10px;border-bottom:1px solid var(--bd);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:rgba(255,255,255,.015)}
+.tbl textarea{min-height:56px;font-size:12.5px}
+.tbl input[type=number]{width:62px;height:30px;font-size:12.5px;text-align:center}
+.empty{text-align:center;padding:36px;color:var(--t3);font-size:13px}
+.fpcheck{display:flex;gap:10px;align-items:flex-start;cursor:pointer;font-size:13px;color:var(--t2);line-height:1.65}
+.fpcheck input{margin-top:3px;flex-shrink:0;accent-color:var(--amber);width:auto}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--s1);border:1px solid var(--bda);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--t1);box-shadow:0 8px 24px rgba(0,0,0,.5);z-index:999;animation:slideup .25s ease;pointer-events:none}
+@keyframes slideup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+</style>
+
+<div class="R">
+  <div class="topbar">
+    <div class="nav">
+      <button class="nb on" onclick="showTab('canvas',this)">Project</button>
+      <button class="nb" onclick="showTab('decision',this)">Speed</button>
+      <button class="nb" onclick="showTab('biases',this)">Biases</button>
+      <button class="nb" onclick="showTab('knowledge',this)">Knowledge log</button>
+      <button class="nb" onclick="showTab('tree',this)">Decision tree</button>
+    </div>
+    <div class="expwrap">
+      <button class="expbtn" onclick="toggleExp(event)">
+        <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v7M3.5 5.5L6.5 8.5 9.5 5.5M2 10h9" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Export
+        <span id="exparrow" class="exparrow">▾</span>
+      </button>
+      <div id="expmenu" class="expmenu">
+        <button class="emitem" onclick="doExport('md')">
+          <span class="emicon ei-md">M↓</span>
+          <div><div style="font-weight:500;color:var(--t1);font-size:13px">Markdown</div><div style="font-size:11px;margin-top:1px">decision-framework.md</div></div>
+        </button>
+        <button class="emitem" onclick="doExport('csv')">
+          <span class="emicon ei-csv">CSV</span>
+          <div><div style="font-weight:500;color:var(--t1);font-size:13px">Spreadsheet</div><div style="font-size:11px;margin-top:1px">decision-framework.csv</div></div>
+        </button>
+        <button class="emitem" onclick="doExport('pdf')">
+          <span class="emicon ei-pdf">PDF</span>
+          <div><div style="font-weight:500;color:var(--t1);font-size:13px">PDF document</div><div style="font-size:11px;margin-top:1px">decision-framework.pdf</div></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROJECT CANVAS -->
+  <div id="t-canvas" class="sec on">
+    <div class="ptitle">Project canvas</div>
+    <div class="psub">Set these four anchors before you start. They become your reference when sunk cost and scope creep begin to blur your judgment later on.</div>
+    <div class="card">
+      <div class="g2">
+        <div class="fg"><label class="lbl">Scope</label><textarea id="f-scope" placeholder="The bare minimum of success. What does done look like?"></textarea></div>
+        <div class="fg"><label class="lbl">Budget</label><input type="text" id="f-budget" placeholder="Max dollars, hours, or other resources"></div>
+        <div class="fg"><label class="lbl">Resources</label><textarea id="f-resources" placeholder="Tools, capital, people, skills, time available..."></textarea></div>
+        <div class="fg"><label class="lbl">Return / payoff</label><textarea id="f-payoff" placeholder="What benefit do you expect this to produce?"></textarea></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ctitle">Monkey and pedestal</div>
+      <div class="csub">Prove the hardest part first. Don't build the pedestal — business cards, setup, branding — until you've trained the monkey (the uncertain core that could kill the whole project).</div>
+      <div class="fg"><label class="lbl">A — The hardest thing to solve</label><textarea id="f-hardest" placeholder="The technically risky or uncertain core challenge. Name the monkey explicitly..."></textarea></div>
+      <hr class="div">
+      <div class="fg">
+        <label class="lbl">B — Kill criteria (premortem)</label>
+        <div style="font-size:12.5px;color:var(--t2);line-height:1.7;margin-bottom:10px">What signs, if seen, will cause you to exit? Set these now while thinking clearly.</div>
+        <div id="kill-c"></div>
+        <button class="badd" onclick="addKill()"><span style="font-size:15px;line-height:1;font-weight:500">+</span> Add exit condition</button>
+      </div>
+      <hr class="div">
+      <label class="lbl">C — False progress check</label>
+      <label class="fpcheck"><input type="checkbox" id="f-fp"> <span>I am currently doing pedestal work (setup, admin, nice-to-haves) because the real monkey work is too difficult. This is not progress — it is avoidance with the appearance of motion.</span></label>
+    </div>
+  </div>
+
+  <!-- DECISION SPEED -->
+  <div id="t-decision" class="sec">
+    <div class="ptitle">Decision speed navigator</div>
+    <div class="psub">Answer yes or no to find the right pace. Based on Annie Duke's framework from <em>How to Decide</em>.</div>
+    <div class="info">Uncertainty enters two ways: imperfect information (before the decision — reduce this if affordable) and luck (after the decision — you cannot control this).</div>
+    <div id="steps" class="steps"></div>
+    <div id="d-content"></div>
+  </div>
+
+  <!-- BIAS ALERTS -->
+  <div id="t-biases" class="sec">
+    <div class="ptitle">Bias alerts</div>
+    <div class="psub">A pre-flight checklist before committing or quitting. Knowing about these biases doesn't make you immune — and you can't mentally trick yourself into thinking you're starting fresh.</div>
+    <div class="bcard"><div class="bstripe bd-s"></div><div style="flex:1"><div class="bname">Sunk cost fallacy</div><div class="bdesc">Money, time, or effort already spent is being factored into a forward-looking decision. Past costs are gone — only future expected value should count.</div><div class="bcheck"><label><input type="checkbox" id="b-sunk"> I am using past investment as a reason to continue.</label></div></div></div>
+    <div class="bcard"><div class="bstripe bd-s"></div><div style="flex:1">
+      <div class="bname">Status quo bias</div>
+      <div class="bdesc">Are you fearful of losing, or do truly belive that the status quo is the best choice?</div>
+      <div class="bcheck"><label><input type="checkbox"> I am scared of change, and taking the risk.</label></div>
+    </div></div>
+    <div class="bcard"><div class="bstripe bw-s"></div><div style="flex:1"><div class="bname">Escalation of commitment</div><div class="bdesc">When a position is in the losses, the natural tendency is to double down rather than cut. This bias is strongest exactly when you are already behind.</div><div class="bcheck"><label><input type="checkbox" id="b-esc"> I am in the losses and considering increasing my commitment.</label></div></div></div>
+    <div class="bcard"><div class="bstripe bw-s"></div><div style="flex:1"><div class="bname">Endowment effect</div><div class="bdesc">You are overvaluing something you already own — including ideas, beliefs, and open positions — making you more likely to hold the status quo than a fresh observer would.</div><div class="bcheck"><label><input type="checkbox" id="b-end"> If I didn't already own this, would I still enter it today at its current state?</label></div></div></div>
+    <div class="bcard"><div class="bstripe bw-s"></div><div style="flex:1"><div class="bname">False progress</div><div class="bdesc">You switched to easier work because the core challenge got hard, and you are calling that switch progress. Pedestals are not progress when the monkey is still untrained.</div><div class="bcheck"><label><input type="checkbox" id="b-fp"> I switched tasks to avoid difficulty and am reframing the switch as forward motion.</label></div></div></div>
+    <div class="bcard"><div class="bstripe bd-s"></div><div style="flex:1"><div class="bname">Quitting timing check</div><div class="bdesc">Quitting in time feels like quitting early. That feeling is a feature of good quitting — hard to see in foresight, easy in hindsight. Name your reason carefully before acting.</div><div class="bcheck"><div style="font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.07em;font-weight:600;margin-bottom:7px">My reason for considering quitting</div><select id="b-quit" style="font-size:13px"><option value="">— select a reason —</option><option>New information that changes the expected outlook</option><option>A kill criterion I set in advance was triggered</option><option>Better opportunity cost — resources have a higher-value use elsewhere</option><option>Discomfort, difficulty, or short-term pain (caution: may not be valid)</option><option>Impatience or boredom (likely not valid)</option></select></div></div></div>
+  </div>
+
+  <!-- KNOWLEDGE LOG -->
+  <div id="t-knowledge" class="sec">
+    <div class="ptitle">Knowledge log</div>
+    <div class="psub">Track what you knew before vs. after each decision. Separating knowable information from luck is how you hone the decision skill over time.</div>
+    <div class="card"><div class="tblw"><table class="tbl"><thead><tr><th>Known before</th><th>Decision made</th><th>Outcome</th><th>Known after</th></tr></thead><tbody id="k-body"></tbody></table></div><button class="badd" onclick="addK()"><span style="font-size:15px;line-height:1;font-weight:500">+</span> Add entry</button></div>
+  </div>
+
+  <!-- DECISION TREE -->
+  <div id="t-tree" class="sec">
+    <div class="ptitle">Decision tree</div>
+    <div class="psub">Map potential outcomes, their probabilities, and your risk preference for any decision you are evaluating.</div>
+    <div class="info">Imperfect information (before the decision) is what probability estimates should reflect. Luck (after the decision) is outside your control.</div>
+    <div class="card"><div class="tblw"><table class="tbl"><thead><tr><th style="min-width:140px">Decision</th><th style="min-width:145px">Potential outcome / payoff</th><th style="min-width:80px">Probability %</th><th style="min-width:145px">Preference risk (downside)</th></tr></thead><tbody id="tr-body"></tbody></table></div><button class="badd" onclick="addTR()"><span style="font-size:15px;line-height:1;font-weight:500">+</span> Add scenario</button></div>
+  </div>
+</div>
+
+<script>
+// Tab nav
+function showTab(n,b){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));
+  document.querySelectorAll('.nb').forEach(x=>x.classList.remove('on'));
+  document.getElementById('t-'+n).classList.add('on');
+  b.classList.add('on');
+}
+
+// Export menu
+function toggleExp(e){
+  e.stopPropagation();
+  var m=document.getElementById('expmenu');
+  var a=document.getElementById('exparrow');
+  var vis=m.classList.toggle('vis');
+  a.classList.toggle('open',vis);
+}
+document.addEventListener('click',function(){
+  document.getElementById('expmenu').classList.remove('vis');
+  document.getElementById('exparrow').classList.remove('open');
+});
+
+// Toast
+function toast(msg){
+  var t=document.createElement('div');
+  t.className='toast';t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),2500);
+}
+
+// Collect all state
+function getData(){
+  return {
+    scope:document.getElementById('f-scope').value,
+    budget:document.getElementById('f-budget').value,
+    resources:document.getElementById('f-resources').value,
+    payoff:document.getElementById('f-payoff').value,
+    hardest:document.getElementById('f-hardest').value,
+    falseProgress:document.getElementById('f-fp').checked,
+    kills:kills.filter(k=>k.trim()),
+    bSunk:document.getElementById('b-sunk').checked,
+    bEsc:document.getElementById('b-esc').checked,
+    bEnd:document.getElementById('b-end').checked,
+    bFp:document.getElementById('b-fp').checked,
+    quitReason:document.getElementById('b-quit').value,
+    kRows:kRows,tRows:tRows
+  };
+}
+
+// Download helper
+function dlFile(content,filename,mime){
+  var blob=new Blob([content],{type:mime});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+
+// MARKDOWN EXPORT
+function genMD(d){
+  var now=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+  var s='# Decision Framework\n*Exported '+now+'*\n\n---\n\n';
+  s+='## Project Canvas\n\n';
+  s+='**Scope:** '+(d.scope||'—')+'\n\n';
+  s+='**Budget:** '+(d.budget||'—')+'\n\n';
+  s+='**Resources:** '+(d.resources||'—')+'\n\n';
+  s+='**Return / Payoff:** '+(d.payoff||'—')+'\n\n';
+  s+='---\n\n## Monkey and Pedestal\n\n';
+  s+='**Hardest challenge (the monkey):** '+(d.hardest||'—')+'\n\n';
+  if(d.kills.length){
+    s+='### Kill criteria\n\n';
+    d.kills.forEach(k=>{s+='- '+k+'\n';});
+    s+='\n';
+  }
+  if(d.falseProgress) s+='> ⚠ False progress flag raised\n\n';
+  s+='---\n\n## Bias Checklist\n\n';
+  var biases=[
+    ['Sunk cost fallacy',d.bSunk],
+    ['Escalation of commitment',d.bEsc],
+    ['Endowment effect',d.bEnd],
+    ['False progress',d.bFp]
+  ];
+  biases.forEach(([name,checked])=>{s+='- ['+(checked?'x':' ')+'] '+name+'\n';});
+  if(d.quitReason) s+='\n**Quit reason:** '+d.quitReason+'\n';
+  if(d.kRows.length){
+    s+='\n---\n\n## Knowledge Log\n\n';
+    s+='| Known before | Decision made | Outcome | Known after |\n';
+    s+='|---|---|---|---|\n';
+    d.kRows.forEach(r=>{
+      var esc=v=>((v||'').replace(/\|/g,'\\|').replace(/\n/g,' '));
+      s+='| '+esc(r.b)+' | '+esc(r.d)+' | '+esc(r.o)+' | '+esc(r.a)+' |\n';
+    });
+  }
+  if(d.tRows.length){
+    s+='\n---\n\n## Decision Tree\n\n';
+    s+='| Decision | Potential outcome / payoff | Probability | Preference risk |\n';
+    s+='|---|---|---|---|\n';
+    d.tRows.forEach(r=>{
+      var esc=v=>((v||'').replace(/\|/g,'\\|').replace(/\n/g,' '));
+      s+='| '+esc(r.d)+' | '+esc(r.o)+' | '+(r.p?r.p+'%':'—')+' | '+esc(r.r)+' |\n';
+    });
+  }
+  return s;
+}
+
+// CSV EXPORT
+function genCSV(d){
+  var q=v=>'"'+(v||'').replace(/"/g,'""')+'"';
+  var rows=[];
+  rows.push([q('SECTION'),q('FIELD'),q('VALUE')]);
+  rows.push([q('Project Canvas'),q('Scope'),q(d.scope)]);
+  rows.push([q('Project Canvas'),q('Budget'),q(d.budget)]);
+  rows.push([q('Project Canvas'),q('Resources'),q(d.resources)]);
+  rows.push([q('Project Canvas'),q('Return / Payoff'),q(d.payoff)]);
+  rows.push([q('Monkey & Pedestal'),q('Hardest Challenge'),q(d.hardest)]);
+  rows.push([q('Monkey & Pedestal'),q('False Progress Flag'),q(d.falseProgress?'Yes':'No')]);
+  d.kills.forEach((k,i)=>rows.push([q('Kill Criteria'),q('Condition '+(i+1)),q(k)]));
+  var biases=[['Sunk Cost Fallacy',d.bSunk],['Escalation of Commitment',d.bEsc],['Endowment Effect',d.bEnd],['False Progress',d.bFp]];
+  biases.forEach(([n,v])=>rows.push([q('Bias Alerts'),q(n),q(v?'Flagged':'Clear')]));
+  if(d.quitReason) rows.push([q('Bias Alerts'),q('Quit Reason'),q(d.quitReason)]);
+  rows.push([]);
+  if(d.kRows.length){
+    rows.push([q('KNOWLEDGE LOG'),q('Known Before'),q('Decision Made'),q('Outcome'),q('Known After')]);
+    d.kRows.forEach(r=>rows.push([q(''),q(r.b),q(r.d),q(r.o),q(r.a)]));
+    rows.push([]);
+  }
+  if(d.tRows.length){
+    rows.push([q('DECISION TREE'),q('Decision'),q('Potential Outcome'),q('Probability %'),q('Downside')]);
+    d.tRows.forEach(r=>rows.push([q(''),q(r.d),q(r.o),q(r.p),q(r.r)]));
+  }
+  return rows.map(r=>r.join(',')).join('\r\n');
+}
+
+// PDF EXPORT
+function genPDF(d){
+  if(!window.jspdf){toast('PDF library not loaded yet — please try again in a moment.');return;}
+  var doc=new window.jspdf.jsPDF();
+  var y=22,M=18,W=174;
+  var now=new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'});
+
+  function checkPage(need){if(y+need>275){doc.addPage();y=20;}}
+  function secTitle(t){
+    checkPage(18);
+    doc.setFillColor(21,27,38);doc.roundedRect(M,y-5,W,14,2,2,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(11);doc.setTextColor(200,210,235);
+    doc.text(t,M+6,y+4);y+=17;
+    doc.setTextColor(40,40,40);
+  }
+  function field(lbl,val){
+    if(!val&&val!==false)return;
+    var sv=String(val);
+    checkPage(16);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(120,130,155);
+    doc.text(lbl.toUpperCase(),M,y);y+=5;
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,40);
+    var lines=doc.splitTextToSize(sv,W);
+    lines.forEach(l=>{checkPage(7);doc.text(l,M,y);y+=6;});
+    y+=2;
+  }
+  function bullet(items){
+    items.forEach(item=>{
+      checkPage(7);
+      doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,40);
+      var lines=doc.splitTextToSize('  • '+item,W-4);
+      lines.forEach(l=>{checkPage(7);doc.text(l,M,y);y+=6;});
+    });y+=2;
+  }
+  function checkRow(lbl,checked){
+    checkPage(7);
+    doc.setFont('helvetica','normal');doc.setFontSize(10.5);doc.setTextColor(30,30,40);
+    doc.text((checked?'[x] ':'[ ] ')+lbl,M,y);y+=7;
+  }
+
+  // Header
+  doc.setFont('helvetica','bold');doc.setFontSize(22);doc.setTextColor(13,16,23);
+  doc.text('Decision Framework',M,y);y+=8;
+  doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(100,120,150);
+  doc.text('Exported '+now,M,y);y+=14;
+
+  // Project Canvas
+  secTitle('Project Canvas');
+  field('Scope',d.scope);
+  field('Budget',d.budget);
+  field('Resources',d.resources);
+  field('Return / Payoff',d.payoff);
+
+  // Monkey
+  secTitle('Monkey and Pedestal');
+  field('Hardest challenge (the monkey)',d.hardest);
+  if(d.kills.length){
+    checkPage(10);
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(120,130,155);
+    doc.text('KILL CRITERIA',M,y);y+=5;
+    bullet(d.kills);
+  }
+  if(d.falseProgress){checkPage(8);doc.setFont('helvetica','italic');doc.setFontSize(10);doc.setTextColor(200,120,40);doc.text('⚠  False progress flag raised',M,y);y+=8;doc.setTextColor(30,30,40);}
+
+  // Biases
+  secTitle('Bias Checklist');
+  [['Sunk cost fallacy',d.bSunk],['Escalation of commitment',d.bEsc],['Endowment effect',d.bEnd],['False progress',d.bFp]].forEach(([n,v])=>checkRow(n,v));
+  if(d.quitReason){y+=2;field('Quit reason',d.quitReason);}
+
+  // Knowledge Log
+  if(d.kRows.length){
+    secTitle('Knowledge Log');
+    d.kRows.forEach((r,i)=>{
+      checkPage(10);
+      doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(100,110,140);
+      doc.text('Entry '+(i+1),M,y);y+=5;
+      ['Known before','Decision made','Outcome','Known after'].forEach((lbl,j)=>{
+        var val=[r.b,r.d,r.o,r.a][j];
+        field(lbl,val);
+      });
+      y+=2;
+    });
+  }
+
+  // Decision Tree
+  if(d.tRows.length){
+    secTitle('Decision Tree');
+    d.tRows.forEach((r,i)=>{
+      checkPage(10);
+      doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(100,110,140);
+      doc.text('Scenario '+(i+1),M,y);y+=5;
+      field('Decision',r.d);
+      field('Potential outcome',r.o);
+      field('Probability',r.p?r.p+'%':null);
+      field('Downside / risk',r.r);
+      y+=2;
+    });
+  }
+
+  doc.save('decision-framework.pdf');
+}
+
+function doExport(type){
+  document.getElementById('expmenu').classList.remove('vis');
+  document.getElementById('exparrow').classList.remove('open');
+  var d=getData();
+  if(type==='md'){dlFile(genMD(d),'decision-framework.md','text/markdown;charset=utf-8');toast('Markdown file downloaded');}
+  else if(type==='csv'){dlFile(genCSV(d),'decision-framework.csv','text/csv;charset=utf-8');toast('CSV file downloaded');}
+  else if(type==='pdf'){genPDF(d);toast('PDF file downloaded');}
+}
+
+// Decision navigator
+var nodes={
+  start:{q:'Will this outcome lead to increased happiness in the long run?',h:null,y:'repeating',n:'freeroll'},
+  repeating:{q:'Is this a repeating option — will you get this chance again?',h:'One-time opportunities carry more urgency than repeating ones.',y:{v:'faster',l:'Go even faster',s:'Good outcome, repeating opportunity — act immediately.'},n:{v:'fast',l:'Go fast',s:'Good expected outcome. Move forward without over-deliberating.'}},
+  freeroll:{q:'Is it a freeroll? Real upside, limited or asymmetric downside?',h:'Classic freeroll: you can win but downside is bounded or borne by someone else.',y:{v:'fast',l:'Go fast',s:'The asymmetry is in your favor — take the shot.'},n:'wolf'},
+  wolf:{q:"Is it a sheep in wolf's clothing?",h:'Seems hard, but the actual difference between outcomes is small. It only looks weighty.',y:{v:'fast',l:'Go fast',s:'The stakes are lower than they appear. Decide and move on.'},n:'quit'},
+  quit:{q:'Can you quit this decision at a reasonable cost if it turns out wrong?',h:'Reasonable = reversibility is real, not theoretical.',y:'parallel',n:'stack'},
+  parallel:{q:'Can you run multiple options in parallel to learn faster?',h:'Parallel testing accelerates learning before full commitment.',y:{v:'faster',l:'Go faster — run in parallel',s:'Speed and reversibility together are ideal learning conditions.'},n:{v:'fast',l:'Go fast',s:'Recoverable. You can course-correct at low cost.'}},
+  stack:{q:'Can you decision stack — break this into smaller decisions, lower-impact ones first?',h:'Stacking lets early decisions inform later ones, reducing the cost of being wrong on the big one.',y:{v:'slow',l:'Slow down — stack decisions',s:'Do lower-impact choices first. Let early results reduce uncertainty.'},n:'slowdown'},
+  slowdown:{q:'Is there information that would change your decision if you had it?',h:null,y:'afford',n:{v:'decide',l:'Decide now',s:'No new info would change your mind. Further deliberation is just delay.'}},
+  afford:{q:'Can you afford to get that information before deciding?',h:'Affordable = cost of getting the info is less than its value in improving the decision.',y:{v:'slow',l:'Slow down — gather information',s:'Get the missing information first. Then decide with better inputs.'},n:{v:'decide',l:'Decide now',s:"You can't afford to wait. Decide with what you have."}}
+};
+var cur='start',path=[],MAX=7;
+function renderSteps(){var s=document.getElementById('steps');s.innerHTML=Array.from({length:MAX},(_,i)=>'<div class="dot '+(i<path.length?'done':i===path.length?'cur':'idle')+'"></div>').join('');}
+function renderQ(){
+  var c=document.getElementById('d-content'),n=nodes[cur];renderSteps();
+  var ph=path.length?'<div class="ptrace">'+path.map((p,i)=>(i?'<span class="par">›</span>':'')+' <span class="ps">'+p+'</span>').join('')+'</div>':'';
+  var hh=n.h?'<div class="qhint">'+n.h+'</div>':'';
+  c.innerHTML=ph+'<div class="qcard"><div class="qtxt">'+n.q+'</div>'+hh+'<div class="choices"><button class="cy" onclick="choose(\'y\')">Yes</button><button class="cn" onclick="choose(\'n\')">No</button></div></div>'+(path.length?'<button class="bghost" onclick="resetD()">Start over</button>':'');
+}
+function renderV(v){
+  var c=document.getElementById('d-content');
+  document.getElementById('steps').innerHTML=Array.from({length:path.length+1},()=>'<div class="dot done"></div>').join('');
+  var ph='<div class="ptrace">'+path.map((p,i)=>(i?'<span class="par">›</span>':'')+' <span class="ps">'+p+'</span>').join('')+'</div>';
+  var labs={fast:'Fast',faster:'Fast',slow:'Slow down',decide:'Verdict'};
+  c.innerHTML=ph+'<div class="verdict '+v.v+'"><div class="vpill">'+labs[v.v]+'</div><div class="vlabel">'+v.l+'</div><div class="vsub">'+v.s+'</div></div><button class="bghost" onclick="resetD()">Evaluate another decision</button>';
+}
+function choose(c){var n=nodes[cur],next=n[c];path.push(c==='y'?'Yes':'No');if(next&&next.v)renderV(next);else{cur=next;renderQ();}}
+function resetD(){cur='start';path=[];renderQ();}
+
+// Kill criteria
+var kills=[''];
+function renderKills(){document.getElementById('kill-c').innerHTML=kills.map((k,i)=>'<div class="krow"><input type="text" value="'+(k||'').replace(/"/g,'&quot;')+'" oninput="kills['+i+']=this.value" placeholder="If I see this sign, I will exit this position or project..."><button class="delbtn" onclick="rmKill('+i+')">×</button></div>').join('');}
+function addKill(){kills.push('');renderKills();}
+function rmKill(i){kills.splice(i,1);if(!kills.length)kills=[''];renderKills();}
+
+// Knowledge log
+var kRows=[];
+function renderK(){var t=document.getElementById('k-body');if(!kRows.length){t.innerHTML='<tr><td colspan="4" class="empty">No entries yet — add your first decision below.</td></tr>';return;}t.innerHTML=kRows.map((r,i)=>'<tr><td><textarea oninput="kRows['+i+'].b=this.value" placeholder="What I knew going in...">'+(r.b||'')+'</textarea></td><td><textarea oninput="kRows['+i+'].d=this.value" placeholder="The decision made...">'+(r.d||'')+'</textarea></td><td><textarea oninput="kRows['+i+'].o=this.value" placeholder="What happened...">'+(r.o||'')+'</textarea></td><td><textarea oninput="kRows['+i+'].a=this.value" placeholder="What I learned after...">'+(r.a||'')+'</textarea></td></tr>').join('');}
+function addK(){kRows.push({b:'',d:'',o:'',a:''});renderK();}
+
+// Decision tree
+var tRows=[];
+function renderTR(){var t=document.getElementById('tr-body');if(!tRows.length){t.innerHTML='<tr><td colspan="4" class="empty">No scenarios yet — add one below.</td></tr>';return;}t.innerHTML=tRows.map((r,i)=>'<tr><td><textarea oninput="tRows['+i+'].d=this.value" placeholder="The decision or course of action...">'+(r.d||'')+'</textarea></td><td><textarea oninput="tRows['+i+'].o=this.value" placeholder="Potential outcome / payoff...">'+(r.o||'')+'</textarea></td><td><input type="number" min="0" max="100" value="'+(r.p||'')+'" oninput="tRows['+i+'].p=this.value" placeholder="%"></td><td><textarea oninput="tRows['+i+'].r=this.value" placeholder="Potential downside / risk...">'+(r.r||'')+'</textarea></td></tr>').join('');}
+function addTR(){tRows.push({d:'',o:'',p:'',r:''});renderTR();}
+
+renderQ();renderKills();renderK();renderTR();
+</script>
